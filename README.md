@@ -46,6 +46,7 @@ Serve Fondak over HTTPS only: it handles database passwords.
 
 ## Security
 
+- Access can be limited to chosen IP addresses or networks (`allow`), like MySQL's remote access: everyone else gets 403 before any page. Behind a reverse proxy, list it in `trusted_proxies`: forwarded headers from anyone else are ignored.
 - Passwords are never stored in clear text nor in URLs: the session keeps them encrypted (AES-256-GCM) with a key held only in an `HttpOnly` cookie.
 - Strict session cookies (`SameSite=Strict`), idle and absolute timeouts, CSRF tokens on every change, login attempt limiting.
 - Every internal query sends values apart from the SQL (`pg_query_params`) and quotes names with the server's rules.

@@ -68,7 +68,7 @@ final class RateLimit
 
     private static function file(): string
     {
-        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $ip = Client::ip();
         // IPv6 clients usually own a whole /64: count them together.
         if (str_contains($ip, ':') && ($bin = @inet_pton($ip)) !== false) {
             $ip = bin2hex(substr($bin, 0, 8));

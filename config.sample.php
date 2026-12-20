@@ -16,6 +16,19 @@ return [
         ],
     ],
 
+    // Who may open Fondak, like MySQL's remote access: IP addresses or
+    // networks (CIDR). null lets everyone reach the login page.
+    //   ['127.0.0.1', '::1']                  only this machine
+    //   ['203.0.113.10', '192.168.1.0/24']    an office and a network
+    // Everyone else gets 403 before any page or cookie.
+    'allow' => null,
+
+    // Reverse proxies (load balancers, HAProxy, Cloudflare...) whose
+    // X-Forwarded-For / X-Real-IP headers tell the visitor's real address.
+    // Headers from any other address are ignored. Used by 'allow' and by
+    // the login limiter.
+    'trusted_proxies' => [],
+
     // Only these databases are shown (exact names). null shows every database
     // the user may connect to.
     'databases' => null,

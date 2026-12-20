@@ -16,6 +16,8 @@ final class Config
             'name' => 'Local', 'host' => 'localhost', 'port' => 5432,
             'sslmode' => 'prefer', 'dbname' => 'postgres',
         ]],
+        'allow' => null,
+        'trusted_proxies' => [],
         'databases' => null,
         'read_only' => false,
         'show_system_schemas' => false,

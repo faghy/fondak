@@ -26,6 +26,13 @@ final class App
     public static function run(): void
     {
         Config::load();
+        if (!Client::allowed()) {
+            // Refused before any session or cookie: nothing about Fondak is revealed.
+            http_response_code(403);
+            header('Content-Type: text/plain; charset=utf-8');
+            header('Cache-Control: no-store');
+            exit("403 Forbidden\n");
+        }
         Session::start();
         I18n::init();
         self::headers();

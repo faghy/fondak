@@ -46,6 +46,7 @@ Usa Fondak solo in HTTPS: gestisce password di database.
 
 ## Sicurezza
 
+- L’accesso si può limitare a indirizzi IP o reti scelti (`allow`), come l’accesso remoto di MySQL: tutti gli altri ricevono 403 prima di qualsiasi pagina. Dietro un reverse proxy indicalo in `trusted_proxies`: gli header inoltrati da chiunque altro vengono ignorati.
 - Le password non sono mai salvate in chiaro né negli indirizzi: la sessione le tiene cifrate (AES-256-GCM) con una chiave che sta solo in un cookie `HttpOnly`.
 - Cookie di sessione rigorosi (`SameSite=Strict`), scadenza per inattività e assoluta, token CSRF su ogni modifica, limite ai tentativi di accesso.
 - Ogni query interna invia i valori separati dall’SQL (`pg_query_params`) e protegge i nomi con le regole del server.
