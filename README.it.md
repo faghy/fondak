@@ -48,6 +48,8 @@ Usa Fondak solo in HTTPS: gestisce password di database.
 
 Un programma ospite, come l’estensione per Plesk, può far girare Fondak con il proprio accesso: implementa `Fondak\Host` (i database che il visitatore può aprire e un account per ciascuno, con l’eventuale ruolo da assumere) e chiama `Fondak\App::run($host, $settings)`. Fondak allora non mostra la pagina di accesso e chiede all’ospite a ogni richiesta. Vedi `src/Host.php`.
 
+I collegamenti possono aprire direttamente un database: `?db=<nome>`, con `&site=<slug o UUID>` per un sito Cleitext. Aggiungendo `&lock=1` la finestra resta su quel database (e su quel sito, se indicato): la scelta viene nascosta e ogni collegamento la mantiene. È una comodità, non un permesso: ciò che si può aprire lo decide l’accesso.
+
 ## Sicurezza
 
 - L’accesso si può limitare a indirizzi IP o reti scelti (`allow`), come l’accesso remoto di MySQL: tutti gli altri ricevono 403 prima di qualsiasi pagina. Dietro un reverse proxy indicalo in `trusted_proxies`: gli header inoltrati da chiunque altro vengono ignorati.

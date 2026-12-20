@@ -48,6 +48,8 @@ Serve Fondak over HTTPS only: it handles database passwords.
 
 A host program, such as the Plesk extension, can run Fondak with its own sign-in: it implements `Fondak\Host` (the databases the visitor may open, and an account for each, optionally a role to act as) and calls `Fondak\App::run($host, $settings)`. Fondak then shows no login page and asks the host on every request. See `src/Host.php`.
 
+Links can open a database directly: `?db=<name>`, with `&site=<slug or UUID>` for a Cleitext site. Adding `&lock=1` keeps that window on the database (and on the site, when given): the choosers are hidden and every link keeps them. It is a convenience, not a permission: what the visitor may open is decided by the sign-in.
+
 ## Security
 
 - Access can be limited to chosen IP addresses or networks (`allow`), like MySQL's remote access: everyone else gets 403 before any page. Behind a reverse proxy, list it in `trusted_proxies`: forwarded headers from anyone else are ignored.

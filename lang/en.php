@@ -23,6 +23,7 @@ return [
     'nav.database' => 'Database',
     'nav.databases' => 'Databases',
     'nav.all_databases' => 'All databases',
+    'nav.locked' => 'This window is open on this database only.',
     'nav.open' => 'Open',
     'nav.filter' => 'Filter tables…',
     'nav.sql' => 'SQL',
@@ -60,6 +61,7 @@ return [
     'site.apply' => 'Apply',
     'site.manual' => 'This user cannot list the sites: enter the site’s UUID.',
     'site.explain' => 'Site tables are protected by Row Level Security: without a site they look empty.',
+    'site.locked' => 'This window is open on this site only.',
     'site.unknown' => 'Site not found.',
 
     'cleitext.title' => 'Cleitext database',

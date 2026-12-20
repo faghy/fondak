@@ -24,7 +24,7 @@
         <td class="text"><?= e($s['status']) ?></td>
         <td class="tools">
           <?php if ($s['id'] === $cleitext['current']): ?><span class="badge brick"><?= icon('check') ?><?= e(t('cleitext.selected')) ?></span>
-          <?php else: ?>
+          <?php elseif (!$cleitext['locked']): ?>
           <form method="post" action="<?= e(url(['db' => $db])) ?>"><?= csrf_field() ?><input type="hidden" name="a" value="site"><input type="hidden" name="site" value="<?= e($s['id']) ?>"><button class="btn small" type="submit"><?= e(t('cleitext.select')) ?></button></form>
           <?php endif ?>
         </td>

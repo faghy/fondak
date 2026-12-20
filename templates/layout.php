@@ -34,7 +34,9 @@ $v = '?v=' . VERSION;
       <?php if (!empty($table)): ?><?= icon('chevron') ?><span><?= e($schema) ?></span><?= icon('chevron') ?><strong><?= e($table) ?></strong><?php endif ?>
     </nav>
     <div class="top-actions">
-      <?php if ($site !== null): ?>
+      <?php if ($site !== null && $site['locked']): ?>
+      <span class="site-fixed" title="<?= e(t('site.locked')) ?>"><?= icon('globe') ?><span><?= e($site['info']['name'] ?? $site['current']) ?></span><?= icon('lock') ?></span>
+      <?php elseif ($site !== null): ?>
       <details class="site<?= $site['current'] ? '' : ' none' ?>">
         <summary title="<?= e(t('site.title')) ?>"><?= icon('globe') ?><span><?= e($site['current'] ? ($site['info']['name'] ?? $site['current']) : t('site.none')) ?></span></summary>
         <div class="pop">
@@ -70,6 +72,9 @@ $v = '?v=' . VERSION;
 
   <aside class="side" id="sidebar">
     <div class="side-head">
+      <?php if (!empty($locked)): ?>
+      <p class="db-fixed" title="<?= e(t('nav.locked')) ?>"><?= icon('database') ?><span><?= e($db) ?></span><?= icon('lock') ?></p>
+      <?php else: ?>
       <form method="get" action="<?= e(url()) ?>">
         <label class="hidden" for="db-pick"><?= e(t('nav.database')) ?></label>
         <select id="db-pick" name="db" data-autosubmit>
@@ -80,6 +85,7 @@ $v = '?v=' . VERSION;
         </select>
         <noscript><button class="btn small" type="submit"><?= e(t('nav.open')) ?></button></noscript>
       </form>
+      <?php endif ?>
       <?php if (!empty($tree)): ?>
       <input type="search" placeholder="<?= e(t('nav.filter')) ?>" data-tree-filter aria-label="<?= e(t('nav.filter')) ?>">
       <?php endif ?>

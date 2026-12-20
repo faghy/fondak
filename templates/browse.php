@@ -19,7 +19,7 @@ $canDelete = $writable && $rel['can_delete'] === 't';
 <div class="note info"><?= icon('info') ?><div><?= e(t('browse.no_pk')) ?></div></div>
 <?php endif ?>
 
-<form id="filters" method="get" action="<?= e(url()) ?>">
+<form id="filters" method="get" action="<?= e(url()) ?>"><?= sticky_fields() ?>
   <?php foreach (['db' => $db, 'schema' => $schema, 'table' => $table, 'sort' => $sort, 'dir' => $desc ? 'desc' : null] as $k => $v): if ($v !== null): ?>
   <input type="hidden" name="<?= $k ?>" value="<?= e($v) ?>">
   <?php endif; endforeach ?>

@@ -19,11 +19,34 @@ function t(string $key, array $vars = []): string
     return I18n::t($key, $vars);
 }
 
+/**
+ * Parameters every link keeps, and that a link cannot change: a window
+ * opened on one database (and site) with lock=1 stays there.
+ */
+function sticky(?array $set = null): array
+{
+    static $sticky = [];
+    if ($set !== null) {
+        $sticky = array_filter($set, static fn ($v) => $v !== null && $v !== '');
+    }
+    return $sticky;
+}
+
+/** The sticky parameters as hidden fields, for forms sent with GET. */
+function sticky_fields(): string
+{
+    $out = '';
+    foreach (sticky() as $k => $v) {
+        $out .= '<input type="hidden" name="' . e($k) . '" value="' . e($v) . '">';
+    }
+    return $out;
+}
+
 /** A link to Fondak's page with these parameters (null ones are left out). */
 function url(array $params = []): string
 {
     $base = (string) Config::get('base_url');
-    $params = array_filter($params, static fn ($v) => $v !== null && $v !== '' && $v !== []);
+    $params = array_filter(array_merge($params, sticky()), static fn ($v) => $v !== null && $v !== '' && $v !== []);
     return $params ? $base . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986) : ($base !== '' ? $base : './');
 }
 

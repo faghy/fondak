@@ -23,6 +23,7 @@ return [
     'nav.database' => 'Database',
     'nav.databases' => 'Database',
     'nav.all_databases' => 'Tutti i database',
+    'nav.locked' => 'Questa finestra è aperta solo su questo database.',
     'nav.open' => 'Apri',
     'nav.filter' => 'Filtra tabelle…',
     'nav.sql' => 'SQL',
@@ -61,6 +62,7 @@ return [
     'site.manual' => 'Questo utente non può elencare i siti: inserisci l’UUID del sito.',
     'site.explain' => 'Le tabelle dei siti sono protette dalla Row Level Security: senza un sito appaiono vuote.',
     'site.unknown' => 'Sito non trovato.',
+    'site.locked' => 'Questa finestra è aperta solo su questo sito.',
 
     'cleitext.title' => 'Database Cleitext',
     'cleitext.text' => 'Questo database usa la Row Level Security di Cleitext: Fondak imposta il sito scelto su ogni richiesta.',

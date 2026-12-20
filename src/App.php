@@ -79,6 +79,11 @@ final class App
             $this->redirect($this->here());
         }
         $dbName = (string) ($_GET['db'] ?? '');
+        // lock=1: this window stays on the database (and the site) it was opened on.
+        if (($_GET['lock'] ?? '') === '1' && $dbName !== '') {
+            $site = $_GET['site'] ?? null;
+            sticky(['db' => $dbName, 'site' => is_string($site) ? trim($site) : null, 'lock' => '1']);
+        }
         if ($this->host !== null) {
             if (!$this->hosted($dbName, $action)) {
                 return;
@@ -90,6 +95,7 @@ final class App
             $this->render('home', ['title' => t('nav.databases'), 'version' => isset($this->db) ? $this->db->serverVersion() : null]);
             return;
         }
+        $this->page['locked'] = isset(sticky()['lock']);
         $this->cleitext($action);
         $this->page['tree'] = $this->catalog->relations();
 
@@ -193,7 +199,7 @@ final class App
     private function showLogin(string $error = ''): void
     {
         $servers = array_column(Config::get('servers'), 'name');
-        $target = array_intersect_key($_GET, array_flip(['db', 'schema', 'table', 'p', 'site']));
+        $target = array_intersect_key($_GET, array_flip(['db', 'schema', 'table', 'p', 'site', 'lock']));
         $this->render('login', ['title' => t('login.title'), 'servers' => $servers, 'error' => $error, 'action' => url($target)]);
     }
 
@@ -224,7 +230,7 @@ final class App
         RateLimit::clear();
         Session::login(['server' => $index, 'user' => $user, 'password' => $password, 'read_only' => $readOnly]);
         // Back to the page asked for, e.g. a link from the Cleitext Toolkit.
-        $this->redirect(url(array_intersect_key($_GET, array_flip(['db', 'schema', 'table', 'p', 'site']))));
+        $this->redirect(url(array_intersect_key($_GET, array_flip(['db', 'schema', 'table', 'p', 'site', 'lock']))));
     }
 
     // Cleitext site context
@@ -236,6 +242,32 @@ final class App
         }
         $key = 'site:' . ($this->host ? 'host' : $this->login['server']) . ':' . $this->dbName;
         $sites = Cleitext::canListSites($this->db) ? Cleitext::sites($this->db) : null;
+        $locked = sticky()['lock'] ?? null;
+        if ($locked !== null) {
+            // The site comes with every request and cannot be changed here.
+            $wanted = sticky()['site'] ?? null;
+            $current = $wanted === null ? null : Cleitext::resolve($wanted, $sites);
+            if ($wanted !== null && $current === null) {
+                Session::flash('error', t('site.unknown'));
+            }
+        } else {
+            $current = $this->chosenSite($key, $action, $sites);
+        }
+        if ($current !== null) {
+            Cleitext::apply($this->db, $current);
+        }
+        $info = null;
+        foreach ($sites ?? [] as $site) {
+            if ($site['id'] === $current) {
+                $info = $site;
+            }
+        }
+        $this->page['cleitext'] = ['sites' => $sites, 'current' => $current, 'info' => $info, 'locked' => $locked !== null && $current !== null];
+    }
+
+    /** The site chosen in this session for the database; a change redirects. */
+    private function chosenSite(string $key, string $action, ?array $sites): ?string
+    {
         $wanted = $action === 'site' ? (string) ($_POST['site'] ?? '') : ($_GET['site'] ?? null);
         if (is_string($wanted)) {
             $wanted = trim($wanted);
@@ -247,17 +279,7 @@ final class App
             }
             $this->redirect($this->here(['site' => null]));
         }
-        $current = Session::get($key);
-        if ($current !== null) {
-            Cleitext::apply($this->db, $current);
-        }
-        $info = null;
-        foreach ($sites ?? [] as $site) {
-            if ($site['id'] === $current) {
-                $info = $site;
-            }
-        }
-        $this->page['cleitext'] = ['sites' => $sites, 'current' => $current, 'info' => $info];
+        return Session::get($key);
     }
 
     // Tables and views
