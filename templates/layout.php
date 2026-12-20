@@ -27,9 +27,9 @@ $v = '?v=' . VERSION;
 <div class="app">
   <header class="top">
     <button class="icon-btn menu-btn" type="button" data-toggle="sidebar" aria-label="<?= e(t('nav.menu')) ?>"><?= icon('menu') ?></button>
-    <a class="brand" href="./"><img src="assets/favicon.svg<?= $v ?>" alt=""><span>Fondak</span></a>
+    <a class="brand" href="<?= e(url()) ?>"><img src="assets/favicon.svg<?= $v ?>" alt=""><span>Fondak</span></a>
     <nav class="crumbs" aria-label="<?= e(t('nav.path')) ?>">
-      <?= icon('chevron') ?><a href="./"><?= e($serverName) ?></a>
+      <?= icon('chevron') ?><a href="<?= e(url()) ?>"><?= e($serverName) ?></a>
       <?php if (!empty($db)): ?><?= icon('chevron') ?><a href="<?= e($here()) ?>"><?= e($db) ?></a><?php endif ?>
       <?php if (!empty($table)): ?><?= icon('chevron') ?><span><?= e($schema) ?></span><?= icon('chevron') ?><strong><?= e($table) ?></strong><?php endif ?>
     </nav>
@@ -64,13 +64,13 @@ $v = '?v=' . VERSION;
       <a class="icon-btn lang" href="<?= e(url(array_merge(array_intersect_key($_GET, array_flip(['db', 'schema', 'table', 'p'])), ['lang' => $other]))) ?>" hreflang="<?= $other ?>" title="<?= e(I18n::LANGUAGES[$other]) ?>"><?= strtoupper($other) ?></a>
       <?php $who = ($login['label'] ?? '') !== '' ? $login['label'] : $login['user']; ?>
       <?php if ($who !== ''): ?><span class="who" title="<?= e($who) ?>"><?= e($who) ?></span><?php endif ?>
-      <form method="post" action="./"><?= csrf_field() ?><input type="hidden" name="a" value="logout"><button class="icon-btn" type="submit" title="<?= e(t('nav.logout')) ?>" aria-label="<?= e(t('nav.logout')) ?>"><?= icon('logout') ?></button></form>
+      <form method="post" action="<?= e(url()) ?>"><?= csrf_field() ?><input type="hidden" name="a" value="logout"><button class="icon-btn" type="submit" title="<?= e(t('nav.logout')) ?>" aria-label="<?= e(t('nav.logout')) ?>"><?= icon('logout') ?></button></form>
     </div>
   </header>
 
   <aside class="side" id="sidebar">
     <div class="side-head">
-      <form method="get" action="./">
+      <form method="get" action="<?= e(url()) ?>">
         <label class="hidden" for="db-pick"><?= e(t('nav.database')) ?></label>
         <select id="db-pick" name="db" data-autosubmit>
           <option value=""><?= e(t('nav.all_databases')) ?></option>

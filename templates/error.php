@@ -10,4 +10,4 @@
 <?php else: ?>
 <p class="muted"><?= e($text ?? t('error.generic_text')) ?></p>
 <?php endif ?>
-<p><a class="btn" href="./"><?= icon('chevron-left') ?><?= e(t('action.back_home')) ?></a></p>
+<p><a class="btn" href="<?= e(url()) ?>"><?= icon('chevron-left') ?><?= e(t('action.back_home')) ?></a></p>

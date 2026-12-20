@@ -123,7 +123,7 @@ final class App
         }
         if ($action === 'logout') {
             Session::destroy();
-            $this->redirect('./');
+            $this->redirect(url());
         }
         $this->login = $login;
         $this->server = $server;

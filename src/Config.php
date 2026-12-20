@@ -30,6 +30,7 @@ final class Config
         'data_dir' => null,
         'pg_dump' => 'auto',
         'language' => 'it',
+        'base_url' => '',
     ];
 
     private static array $values = self::DEFAULTS;

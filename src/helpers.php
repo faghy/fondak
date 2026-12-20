@@ -19,11 +19,12 @@ function t(string $key, array $vars = []): string
     return I18n::t($key, $vars);
 }
 
-/** A link to index.php with these parameters (null ones are left out). */
+/** A link to Fondak's page with these parameters (null ones are left out). */
 function url(array $params = []): string
 {
+    $base = (string) Config::get('base_url');
     $params = array_filter($params, static fn ($v) => $v !== null && $v !== '' && $v !== []);
-    return $params ? '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986) : './';
+    return $params ? $base . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986) : ($base !== '' ? $base : './');
 }
 
 function csrf_field(): string
