@@ -23,9 +23,17 @@ final class App
     /** Shared with every page through the layout. */
     private array $page = [];
 
-    public static function run(): void
+    public function __construct(private readonly ?Host $host = null)
     {
-        Config::load();
+    }
+
+    /**
+     * Handles the request. A host program passes itself and its settings;
+     * standalone Fondak reads config.php and signs users in itself.
+     */
+    public static function run(?Host $host = null, ?array $settings = null): void
+    {
+        Config::load($settings);
         if (!Client::allowed()) {
             // Refused before any session or cookie: nothing about Fondak is revealed.
             http_response_code(403);
@@ -36,7 +44,7 @@ final class App
         Session::start();
         I18n::init();
         self::headers();
-        $app = new self();
+        $app = new self($host);
         try {
             $app->handle();
         } catch (DbError $e) {
@@ -70,34 +78,16 @@ final class App
             Session::flash('error', t('error.csrf'));
             $this->redirect($this->here());
         }
-        if ($action === 'login') {
-            $this->login();
-        }
-        $login = Session::credentials();
-        if ($login === null || ($server = Config::server($login['server'])) === null) {
-            $this->showLogin();
+        $dbName = (string) ($_GET['db'] ?? '');
+        if ($this->host !== null) {
+            if (!$this->hosted($dbName, $action)) {
+                return;
+            }
+        } elseif (!$this->standalone($dbName, $action)) {
             return;
         }
-        if ($action === 'logout') {
-            Session::destroy();
-            $this->redirect('./');
-        }
-        $this->login = $login;
-        $this->server = $server;
-        $this->readOnly = Config::get('read_only') || $login['read_only'];
-
-        $dbName = (string) ($_GET['db'] ?? '');
-        $allowed = Config::get('databases');
-        if ($dbName !== '' && is_array($allowed) && !in_array($dbName, $allowed, true)) {
-            $dbName = '';
-        }
-        $this->dbName = $dbName;
-        $this->db = Db::connect($server, $login['user'], $login['password'], $dbName ?: $server['dbname'], $this->readOnly);
-        $this->catalog = new Catalog($this->db);
-        $this->page = ['databases' => $this->catalog->databases(), 'db' => $dbName];
-
-        if ($dbName === '') {
-            $this->render('home', ['title' => t('nav.databases'), 'version' => $this->db->serverVersion()]);
+        if ($this->dbName === '') {
+            $this->render('home', ['title' => t('nav.databases'), 'version' => isset($this->db) ? $this->db->serverVersion() : null]);
             return;
         }
         $this->cleitext($action);
@@ -118,7 +108,87 @@ final class App
         };
     }
 
-    // Login and logout
+    // Signing in
+
+    /** Standalone: Fondak's own login, then a connection. False when a page was already sent. */
+    private function standalone(string $dbName, string $action): bool
+    {
+        if ($action === 'login') {
+            $this->login();
+        }
+        $login = Session::credentials();
+        if ($login === null || ($server = Config::server($login['server'])) === null) {
+            $this->showLogin();
+            return false;
+        }
+        if ($action === 'logout') {
+            Session::destroy();
+            $this->redirect('./');
+        }
+        $this->login = $login;
+        $this->server = $server;
+        $this->readOnly = Config::get('read_only') || $login['read_only'];
+        $allowed = Config::get('databases');
+        if ($dbName !== '' && is_array($allowed) && !in_array($dbName, $allowed, true)) {
+            $dbName = '';
+        }
+        $this->dbName = $dbName;
+        $this->db = Db::connect($server, $login['user'], $login['password'], $dbName ?: $server['dbname'], $this->readOnly);
+        $this->catalog = new Catalog($this->db);
+        $this->page = ['databases' => $this->catalog->databases(), 'db' => $dbName];
+        return true;
+    }
+
+    /**
+     * Hosted: the host lists the databases (on every request) and gives an
+     * account for each; nothing is connected until a database is chosen.
+     */
+    private function hosted(string $dbName, string $action): bool
+    {
+        if ($action === 'logout') {
+            $to = $this->host->close(Session::allOpened());
+            Session::destroy();
+            $this->redirect($to);
+        }
+        $list = $this->host->databases();
+        if ($list === null) {
+            http_response_code(403);
+            $this->render('error', ['title' => t('error.signed_out'), 'error' => null, 'text' => t('error.signed_out_text')]);
+            return false;
+        }
+        $this->page = ['databases' => $list, 'db' => ''];
+        if (!in_array($dbName, array_column($list, 'name'), true)) {
+            $this->login = ['user' => '', 'label' => ''];
+            $this->readOnly = (bool) Config::get('read_only');
+            return true;
+        }
+        // An account given earlier may have been revoked: ask once more.
+        for ($try = 0; ; $try++) {
+            $login = Session::opened($dbName);
+            if ($login === null) {
+                $login = $this->host->open($dbName);
+                Session::remember($dbName, $login);
+            }
+            $this->readOnly = Config::get('read_only') || !empty($login['read_only']);
+            try {
+                $this->db = Db::connect($login['server'], $login['user'], $login['password'], $dbName, $this->readOnly, $login['role'] ?? null);
+                break;
+            } catch (DbError $e) {
+                Session::forget($dbName);
+                if ($try > 0) {
+                    throw $e;
+                }
+            }
+        }
+        $this->login = $login;
+        $this->server = $login['server'];
+        $this->dbName = $dbName;
+        $this->page['db'] = $dbName;
+        $this->catalog = new Catalog($this->db);
+        return true;
+    }
+
+    // Login form
 
     private function showLogin(string $error = ''): void
     {
@@ -164,7 +234,7 @@ final class App
         if (!Cleitext::detect($this->db)) {
             return;
         }
-        $key = 'site:' . $this->login['server'] . ':' . $this->dbName;
+        $key = 'site:' . ($this->host ? 'host' : $this->login['server']) . ':' . $this->dbName;
         $sites = Cleitext::canListSites($this->db) ? Cleitext::sites($this->db) : null;
         $wanted = $action === 'site' ? (string) ($_POST['site'] ?? '') : ($_GET['site'] ?? null);
         if (is_string($wanted)) {
@@ -173,11 +243,11 @@ final class App
             if ($wanted !== '' && $id === null) {
                 Session::flash('error', t('site.unknown'));
             } else {
-                $_SESSION[$key] = $id;
+                Session::set($key, $id);
             }
             $this->redirect($this->here(['site' => null]));
         }
-        $current = $_SESSION[$key] ?? null;
+        $current = Session::get($key);
         if ($current !== null) {
             Cleitext::apply($this->db, $current);
         }
@@ -365,7 +435,7 @@ final class App
             Session::flash('error', $e->getMessage() . ($e->detail !== '' ? ' — ' . $e->detail : ''));
             $back = $this->here();
             if ($insert) {
-                $_SESSION['_draft'] = ['v' => $values, 'null' => $nulls, 'def' => $defaults];
+                Session::set('_draft', ['v' => $values, 'null' => $nulls, 'def' => $defaults]);
             }
         }
         $this->redirect($back);
@@ -414,13 +484,13 @@ final class App
             $runs = $this->db->script($sql);
             $notices = $this->db->notices();
             $openTransaction = $this->db->inTransaction();
-            $history = array_values(array_diff($_SESSION['history'] ?? [], [$sql]));
+            $history = array_values(array_diff(Session::get('history') ?? [], [$sql]));
             array_unshift($history, $sql);
-            $_SESSION['history'] = array_slice($history, 0, 20);
+            Session::set('history', array_slice($history, 0, 20));
         }
         $this->render('sql', [
             'title' => t('nav.sql'), 'sql' => $sql, 'runs' => $runs, 'notices' => $notices,
-            'openTransaction' => $openTransaction, 'history' => $_SESSION['history'] ?? [],
+            'openTransaction' => $openTransaction, 'history' => Session::get('history') ?? [],
         ]);
     }
 
@@ -454,6 +524,9 @@ final class App
         });
         if (!empty($_POST['rls'])) {
             $args[] = '--enable-row-security';
+        }
+        if (!empty($this->login['role'])) {
+            $args[] = '--role=' . $this->login['role'];
         }
         $error = Export::pgDump($this->env(), $args, $file);
         Session::flash('error', t('export.failed', ['error' => $error]));
@@ -516,8 +589,8 @@ final class App
             'flashes' => Session::takeFlashes(),
             'template' => $template,
         ];
-        $vars['draft'] = $_SESSION['_draft'] ?? null;
-        unset($_SESSION['_draft']);
+        $vars['draft'] = Session::get('_draft');
+        Session::set('_draft', null);
         View::render($vars);
     }
 

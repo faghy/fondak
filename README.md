@@ -44,6 +44,10 @@ location ~ ^/fondak/(src|templates|lang|config.*\.php|.*\.md) { return 404; }
 
 Serve Fondak over HTTPS only: it handles database passwords.
 
+## Embedding
+
+A host program, such as the Plesk extension, can run Fondak with its own sign-in: it implements `Fondak\Host` (the databases the visitor may open, and an account for each, optionally a role to act as) and calls `Fondak\App::run($host, $settings)`. Fondak then shows no login page and asks the host on every request. See `src/Host.php`.
+
 ## Security
 
 - Access can be limited to chosen IP addresses or networks (`allow`), like MySQL's remote access: everyone else gets 403 before any page. Behind a reverse proxy, list it in `trusted_proxies`: forwarded headers from anyone else are ignored.

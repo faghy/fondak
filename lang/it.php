@@ -182,4 +182,6 @@ return [
     'error.generic' => 'Errore',
     'error.generic_text' => 'Qualcosa non ha funzionato. Il dettaglio è nel log del server.',
     'error.not_found' => 'Non trovato',
+    'error.signed_out' => 'Accesso richiesto',
+    'error.signed_out_text' => 'La sessione del pannello è scaduta o non dà accesso a Fondak: accedi di nuovo al pannello e riapri Fondak da lì.',
 ];

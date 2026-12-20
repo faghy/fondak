@@ -182,4 +182,6 @@ return [
     'error.generic' => 'Error',
     'error.generic_text' => 'Something went wrong. The details are in the server log.',
     'error.not_found' => 'Not found',
+    'error.signed_out' => 'Sign-in needed',
+    'error.signed_out_text' => 'The panel session has expired or gives no access to Fondak: sign in to the panel again and open Fondak from there.',
 ];

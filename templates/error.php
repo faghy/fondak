@@ -8,6 +8,6 @@
   <?php if ($error->sqlState !== ''): ?><p class="mono muted">SQLSTATE <?= e($error->sqlState) ?></p><?php endif ?>
 </div></div>
 <?php else: ?>
-<p class="muted"><?= e(t('error.generic_text')) ?></p>
+<p class="muted"><?= e($text ?? t('error.generic_text')) ?></p>
 <?php endif ?>
 <p><a class="btn" href="./"><?= icon('chevron-left') ?><?= e(t('action.back_home')) ?></a></p>

@@ -34,8 +34,13 @@ final class Config
 
     private static array $values = self::DEFAULTS;
 
-    public static function load(): void
+    /** Reads config.php, or takes the settings a host program gives. */
+    public static function load(?array $settings = null): void
     {
+        if ($settings !== null) {
+            self::$values = array_replace(self::DEFAULTS, $settings);
+            return;
+        }
         $file = getenv('FONDAK_CONFIG') ?: ROOT . '/config.php';
         if (is_file($file)) {
             $custom = require $file;

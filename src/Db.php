@@ -55,7 +55,7 @@ final class Db
      * @param array{host:string, port:int, sslmode:string} $server
      * @throws DbError
      */
-    public static function connect(array $server, string $user, string $password, string $dbname, bool $readOnly): self
+    public static function connect(array $server, string $user, string $password, string $dbname, bool $readOnly, ?string $role = null): self
     {
         $options = '-c statement_timeout=' . (int) Config::get('statement_timeout');
         if ($readOnly) {
@@ -90,7 +90,12 @@ final class Db
         if (!$conn instanceof Connection) {
             throw new DbError(trim((string) ($error ?? 'connection failed')), '08001');
         }
-        return new self($conn);
+        $db = new self($conn);
+        if ($role !== null && $role !== '' && $role !== $user) {
+            // Act as the database's owner: what is created belongs to it.
+            $db->query('SET ROLE ' . $db->ident($role));
+        }
+        return $db;
     }
 
     /** @throws DbError */

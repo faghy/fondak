@@ -62,7 +62,8 @@ $v = '?v=' . VERSION;
       <button class="icon-btn" type="button" data-theme-toggle aria-label="<?= e(t('nav.theme')) ?>" title="<?= e(t('nav.theme')) ?>"><svg class="i t-auto" aria-hidden="true"><use href="assets/icons.svg<?= $v ?>#contrast"></use></svg><svg class="i t-light" aria-hidden="true"><use href="assets/icons.svg<?= $v ?>#sun"></use></svg><svg class="i t-dark" aria-hidden="true"><use href="assets/icons.svg<?= $v ?>#moon"></use></svg></button>
       <?php $other = I18n::lang() === 'it' ? 'en' : 'it'; ?>
       <a class="icon-btn lang" href="<?= e(url(array_merge(array_intersect_key($_GET, array_flip(['db', 'schema', 'table', 'p'])), ['lang' => $other]))) ?>" hreflang="<?= $other ?>" title="<?= e(I18n::LANGUAGES[$other]) ?>"><?= strtoupper($other) ?></a>
-      <span class="who" title="<?= e($login['user']) ?>"><?= e($login['user']) ?></span>
+      <?php $who = ($login['label'] ?? '') !== '' ? $login['label'] : $login['user']; ?>
+      <?php if ($who !== ''): ?><span class="who" title="<?= e($who) ?>"><?= e($who) ?></span><?php endif ?>
       <form method="post" action="./"><?= csrf_field() ?><input type="hidden" name="a" value="logout"><button class="icon-btn" type="submit" title="<?= e(t('nav.logout')) ?>" aria-label="<?= e(t('nav.logout')) ?>"><?= icon('logout') ?></button></form>
     </div>
   </header>

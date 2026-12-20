@@ -8,7 +8,7 @@ namespace Fondak;
 
 defined('FONDAK') || exit;
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const ROOT = __DIR__ . '/..';
 
 if (PHP_VERSION_ID < 80200 || !extension_loaded('pgsql') || !extension_loaded('openssl')) {

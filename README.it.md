@@ -44,6 +44,10 @@ location ~ ^/fondak/(src|templates|lang|config.*\.php|.*\.md) { return 404; }
 
 Usa Fondak solo in HTTPS: gestisce password di database.
 
+## Integrazione
+
+Un programma ospite, come l’estensione per Plesk, può far girare Fondak con il proprio accesso: implementa `Fondak\Host` (i database che il visitatore può aprire e un account per ciascuno, con l’eventuale ruolo da assumere) e chiama `Fondak\App::run($host, $settings)`. Fondak allora non mostra la pagina di accesso e chiede all’ospite a ogni richiesta. Vedi `src/Host.php`.
+
 ## Sicurezza
 
 - L’accesso si può limitare a indirizzi IP o reti scelti (`allow`), come l’accesso remoto di MySQL: tutti gli altri ricevono 403 prima di qualsiasi pagina. Dietro un reverse proxy indicalo in `trusted_proxies`: gli header inoltrati da chiunque altro vengono ignorati.
