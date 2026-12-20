@@ -1,0 +1,4 @@
+# Static files only: nothing here is ever run.
+<FilesMatch "\.(php|phtml|phar)$">
+    Require all denied
+</FilesMatch>

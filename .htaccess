@@ -1,0 +1,15 @@
+# Fondak on Apache. Only index.php and assets/ are meant to be reached.
+Options -Indexes
+DirectoryIndex index.php
+
+<FilesMatch "^(config.*\.php|.*\.md|LICENSE)$">
+    Require all denied
+</FilesMatch>
+RedirectMatch 404 /\.git
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|svg)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+        Header set X-Content-Type-Options "nosniff"
+    </FilesMatch>
+</IfModule>
