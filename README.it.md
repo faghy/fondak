@@ -2,7 +2,7 @@
 
 # Fondak
 
-**Uno strumento web leggero per gestire i database, per PostgreSQL.** Sfogli, modifichi, interroghi, esporti e importi da qualsiasi browser, anche dal telefono. Come phpMyAdmin: copi la cartella su un server web con PHP e la apri. Niente servizi sempre attivi, niente compilazione.
+**Uno strumento web leggero per gestire i database, per PostgreSQL.** Sfogli, modifichi, interroghi, esporti e importi da qualsiasi browser, anche dal telefono. Si installa in un attimo: copi la cartella su un server web con PHP e la apri. Niente servizi sempre attivi, niente compilazione.
 
 > Stato: **sviluppo iniziale** · Licenza: **GPL-2.0-or-later** · 🇬🇧 [Read in English](./README.md) · [fondak.it](https://fondak.it)
 

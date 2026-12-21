@@ -2,7 +2,7 @@
 
 # Fondak
 
-**A light web tool to manage databases, for PostgreSQL.** Browse, edit, query, export and import, from any browser, phone included. Like phpMyAdmin: copy the folder to a PHP web server and open it. No services, no daemons, no build step.
+**A light web tool to manage databases, for PostgreSQL.** Browse, edit, query, export and import, from any browser, phone included. Quick to install: copy the folder to a PHP web server and open it. No services, no daemons, no build step.
 
 > Status: **early development** · License: **GPL-2.0-or-later** · 🇮🇹 [Leggi in italiano](./README.it.md) · [fondak.it](https://fondak.it)
 
