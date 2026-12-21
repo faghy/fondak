@@ -184,6 +184,8 @@ return [
     'error.generic' => 'Errore',
     'error.generic_text' => 'Qualcosa non ha funzionato. Il dettaglio è nel log del server.',
     'error.not_found' => 'Non trovato',
+    'error.no_database' => 'Database non disponibile',
+    'error.no_database_text' => 'Il database «{db}» non è tra quelli che puoi aprire con questo accesso. Se dovresti vederlo, controlla nel pannello di essere il proprietario dell’abbonamento e che il permesso per Fondak sia attivo.',
     'error.signed_out' => 'Accesso richiesto',
     'error.signed_out_text' => 'La sessione del pannello è scaduta o non dà accesso a Fondak: accedi di nuovo al pannello e riapri Fondak da lì.',
 ];

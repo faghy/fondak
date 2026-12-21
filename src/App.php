@@ -163,7 +163,15 @@ final class App
             return false;
         }
         $this->page = ['databases' => $list, 'db' => ''];
-        if (!in_array($dbName, array_column($list, 'name'), true)) {
+        if ($dbName !== '' && !in_array($dbName, array_column($list, 'name'), true)) {
+            // Asked by name (a link from the host) but not among the visitor's databases.
+            $this->login = ['user' => '', 'label' => ''];
+            sticky([]);
+            http_response_code(403);
+            $this->render('error', ['title' => t('error.no_database'), 'error' => null, 'text' => t('error.no_database_text', ['db' => $dbName])]);
+            return false;
+        }
+        if ($dbName === '') {
             $this->login = ['user' => '', 'label' => ''];
             $this->readOnly = (bool) Config::get('read_only');
             return true;

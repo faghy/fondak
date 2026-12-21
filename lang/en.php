@@ -184,6 +184,8 @@ return [
     'error.generic' => 'Error',
     'error.generic_text' => 'Something went wrong. The details are in the server log.',
     'error.not_found' => 'Not found',
+    'error.no_database' => 'Database not available',
+    'error.no_database_text' => 'The database “{db}” is not among those you can open with this sign-in. If you should see it, check in the panel that you own the subscription and that the permission for Fondak is on.',
     'error.signed_out' => 'Sign-in needed',
     'error.signed_out_text' => 'The panel session has expired or gives no access to Fondak: sign in to the panel again and open Fondak from there.',
 ];
